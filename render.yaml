@@ -1,0 +1,23 @@
+# Render Blueprint for the manga Telegram bot.
+#
+# Free web service: Telegram polling + a tiny HTTP health endpoint on $PORT.
+# The bot pings its own public URL every 10 minutes to stay awake.
+# BOT_TOKEN is a secret: set its value in Render, never in this file.
+services:
+  - type: web
+    name: manga-tg-bot
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: python src/main.py
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: KEEPALIVE_INTERVAL
+        value: "600"
